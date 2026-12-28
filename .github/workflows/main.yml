@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       app_id:
-        description: "App ID, e.g. com.mich.framedroid"
+        description: "App ID, e.g. com.yourname.framedroid"
         required: false
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - name: Change app ID
         env:
           # Used on every push. A value typed under "Run workflow" overrides it.
-          APP_ID: ${{ inputs.app_id || 'com.framestudio.app' }}
+          APP_ID: ${{ inputs.app_id || 'com.brisorsjohn.framedroid' }}
         run: |
           if ! echo "$APP_ID" | grep -Eq '^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$'; then
             echo "Invalid app ID: $APP_ID"
@@ -35,6 +35,73 @@ jobs:
           fi
           sed -i -E "s/(applicationId[[:space:]]*=[[:space:]]*)\"[^\"]*\"/\1\"$APP_ID\"/" project/app/build.gradle.kts
           grep applicationId project/app/build.gradle.kts
+
+      # Same debug key on every build, so a new APK installs over the old one
+      - name: Use fixed debug key
+        run: |
+          mkdir -p "$HOME/.android"
+          base64 -d > "$HOME/.android/debug.keystore" <<'KEY'
+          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
+          BBTOHgswuqzpAEQLL3RBwseAB9wrqgICJxA=
+          KEY
+          if [ -n "$ANDROID_USER_HOME" ]; then
+            mkdir -p "$ANDROID_USER_HOME"
+            cp "$HOME/.android/debug.keystore" "$ANDROID_USER_HOME/"
+          fi
 
       - uses: actions/setup-java@v5
         with:
