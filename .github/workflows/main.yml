@@ -5,6 +5,10 @@ on:
     branches: [main, master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      app_id:
+        description: "App ID, e.g. com.mich.framedroid"
+        required: false
 
 permissions:
   contents: read
@@ -19,6 +23,18 @@ jobs:
       # The repo holds the project as a zip, so unpack it before building
       - name: Unzip project
         run: unzip -q freecode-*.zip -d project
+
+      - name: Change app ID
+        env:
+          # Used on every push. A value typed under "Run workflow" overrides it.
+          APP_ID: ${{ inputs.app_id || 'com.framestudio.app' }}
+        run: |
+          if ! echo "$APP_ID" | grep -Eq '^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$'; then
+            echo "Invalid app ID: $APP_ID"
+            exit 1
+          fi
+          sed -i -E "s/(applicationId[[:space:]]*=[[:space:]]*)\"[^\"]*\"/\1\"$APP_ID\"/" project/app/build.gradle.kts
+          grep applicationId project/app/build.gradle.kts
 
       - uses: actions/setup-java@v5
         with:
